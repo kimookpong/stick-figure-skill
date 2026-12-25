@@ -36,7 +36,7 @@ Look up every claim and keep the links. If the premise of the topic is wrong, sa
 Send the script to the user with SendUserMessage and carry on without waiting.
 
 ## 3. Voice (Thai, VoxCPM2) while you draw
-VoxCPM2 runs on the user's own Mac, which picks up voice jobs from a folder. Whisper then listens to every sentence, keeps the best of 4 takes and times each word. With device_bash (`~/Claude` is `$HOME/mnt/Claude` there), first look: `cd $HOME/mnt/Claude/voxcpm2-tts; ls logs/installed.txt; md5sum worker.py`. If the file is missing, read `references/voice.md`. If the sum differs from this skill's `mac/worker.py`, the Mac has an older worker: copy it to `worker_old.py` there and send this one over with `device_commit_files`.
+VoxCPM2 runs on the user's own computer (a Mac with Apple Silicon, or a Windows PC with an NVIDIA card), which picks up voice jobs from a folder. Whisper then listens to every sentence, keeps the best of 4 takes and times each word. With device_bash (`~/Claude` is `$HOME/mnt/Claude` there), first look: `cd $HOME/mnt/Claude/voxcpm2-tts; ls logs/installed.txt; md5sum worker.py`. If the file is missing, read `references/voice.md`. If the sum differs from this skill's `mac/worker.py`, the computer has an older worker (the same file serves Mac and Windows): copy it to `worker_old.py` there and send this one over with `device_commit_files`.
 
 Hand in the job. Write to a temporary name, then move it, so a half-written job is never read:
 ```bash
@@ -53,7 +53,7 @@ Then `device_stage_files` for `~/Claude/<name>-voice/audio/vo.wav` and `.../audi
 
 `voice` is `male`, `female`, or the name of any wav in `voxcpm2-tts/voices/`. Only use a recording of a person who agreed to it: the user's own voice is fine, a public figure's never is.
 
-If the Mac can't be reached after one retry, finish the picture on estimated timing, then tell the user what is waiting on the voice.
+If the computer can't be reached after one retry, finish the picture on estimated timing, then tell the user what is waiting on the voice.
 
 ## 4. Shots
 Read `references/api.md` and look at `references/outfits.jpg`, `actors.jpg`, `scenes.jpg` and `props.jpg` before the first shot of a session. Then write `web/shots.js`, one `SHOTS.push({start, end, tr, draw(ctx, lt, t)})` per idea, 10 to 12 in all. `start`/`end` are `B(i)`, or `PH(i, k)` to split a long line.

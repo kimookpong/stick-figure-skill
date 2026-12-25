@@ -1,7 +1,7 @@
 name: test
 on:
   push:
-    branches: [main, windows]
+    branches: [main]
     paths: ['stick-figure/**', 'examples/**', '.github/workflows/test.yml']
   workflow_dispatch:
     inputs:
@@ -31,7 +31,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: 'render-${{ matrix.os }}', path: "sheet.jpg\ncover.jpg\ndemo.mp4", retention-days: 5 }
   windows-voice:
-    if: github.ref == 'refs/heads/windows' || inputs.voice
+    if: inputs.voice
     runs-on: windows-latest
     timeout-minutes: 150
     steps:

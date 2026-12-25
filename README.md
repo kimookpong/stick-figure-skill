@@ -7,14 +7,15 @@
 ![ภาพปก 5 คลิปที่ทำด้วยสกิลนี้](docs/img/covers.jpg)
 
 - ภาพทุกเฟรมวาดด้วยโค้ดภายใน Claude ไม่ใช้ AI สร้างภาพ ไม่ใช้รูปสต็อก
-- เสียงพากย์ไทยสร้างบน Mac ของคุณเองด้วย VoxCPM2 แล้วใช้ Whisper ฟังตรวจทุกประโยค
+- ใช้ได้ทั้ง Windows, macOS และ Linux
+- เสียงพากย์ไทยสร้างบนเครื่องของคุณเอง (Mac ชิป M หรือ Windows ที่มีการ์ดจอ NVIDIA) ด้วย VoxCPM2 แล้วใช้ Whisper ฟังตรวจทุกประโยค
 - ซับไตเติลเน้นทีละคำตามเสียง พร้อมดนตรีและเสียงประกอบ
 - มีตัวตรวจอัตโนมัติ: ข้อความล้นจอ ตัวหนังสือทับกัน หน้าโดนบัง และท้ายประโยคที่ฟังเหมือนโดนตัด
 
 ## เริ่มเร็ว
 
-1. ติดตั้งสกิล ตาม [docs/install.md](docs/install.md)
-2. ติดตั้งเสียงไทยบน Mac (Apple Silicon) ครั้งเดียว
+1. เช็ก[สเปกเครื่อง](docs/install.md#สเปกเครื่อง)
+2. ติดตั้งสกิลและเสียงไทยครั้งเดียว: [Mac และ Linux](docs/install.md) หรือ [Windows](docs/install-windows.md)
 3. พิมพ์ใน Claude: `/stick-figure ทำไมหาวแล้วติดกัน`
 
 ## ตัวอย่างการใช้แบบง่าย
@@ -68,7 +69,8 @@
 | [`stick-figure/references/`](stick-figure/references) | คำสั่งวาดทั้งหมด (`api.md`) ภาพรวมชุด ท่าทาง ฉาก ของประกอบ และคู่มือเสียง |
 | [`stick-figure/template/`](stick-figure/template) | ตัววาดภาพ ฟอนต์ แผนที่ และโครงคลิปเปล่า |
 | [`stick-figure/scripts/`](stick-figure/scripts) | เครื่องมือตรวจ เรนเดอร์ และผสมเสียง |
-| [`stick-figure/mac/`](stick-figure/mac) | ตัวสร้างเสียง VoxCPM2 สำหรับ Mac |
+| [`stick-figure/mac/`](stick-figure/mac) | ตัวสร้างเสียง VoxCPM2 และตัวติดตั้งบน Mac |
+| [`stick-figure/windows/`](stick-figure/windows) | ตัวติดตั้งและตัวรับงานเสียงบน Windows |
 | [`examples/ethos/`](examples/ethos) | ไฟล์ต้นฉบับของคลิป Rhetorical Triangle |
 | [`extras/wayu-tts/`](extras/wayu-tts) | เสียงสำรอง Wayu (ห้ามใช้เชิงพาณิชย์) |
 | [`docs/how-it-works.md`](docs/how-it-works.md) | ระบบทำงานอย่างไร และจะต่อเติมตรงไหน |
