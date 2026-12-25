@@ -1,0 +1,9 @@
+{
+  "title": "ชื่อเรื่อง",
+  "captions": ["th"],
+  "voice_lang": "th",
+  "accent": "#ffd23a",
+  "highlight": true,
+  "music": "playful",
+  "cover": { "t": 2.0, "title": "ชื่อเรื่อง\nบรรทัดสอง", "sub": "" }
+}
