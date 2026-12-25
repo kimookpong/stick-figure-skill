@@ -1,6 +1,6 @@
 # Thai voice: setup and repairs
 
-**VoxCPM2 kit**, `~/Claude/voxcpm2-tts/` on the user's Mac: `install.sh`, `worker.py`, `run_jobs.sh`, `uninstall.sh`, `jobs/`, `finished/`, `logs/`, `voices/`. A launchd item (`local.voxcpm2-tts`) wakes the worker when a job lands; nothing stays in memory between jobs. The models need the Mac's GPU, so device_bash (a small Linux box) can hand in jobs but can't run them.
+**VoxCPM2 kit**, `~/Claude/voxcpm2-tts/` on the user's computer. Mac (this skill's `mac/`): `install.sh`, `worker.py`, `run_jobs.sh`, `uninstall.sh`. Windows (`windows/*` plus `mac/worker.py` and `mac/lines.json`): `install.ps1`, `kit.py`, `worker.py`, `uninstall.ps1`. Both: `jobs/`, `finished/`, `logs/`, `voices/`. On the Mac a launchd item (`local.voxcpm2-tts`) wakes the worker when a job lands; on Windows a Task Scheduler task (`voxcpm2-tts`) looks every minute. Nothing stays in memory between jobs. The models need the computer's GPU, so device_bash (a small Linux box) can hand in jobs but can't run them.
 
 | What you see | What to do |
 |---|---|
@@ -10,6 +10,15 @@
 | `FAILED ...` | Read the lines above it. Bad captions: fix and send again. Memory: ask the user to close heavy apps |
 | `ENDING MAY SOUND CUT`, or `check.sh` says sentences stop before they fade out | Old worker on the Mac (compare `md5sum` with this skill's `mac/worker.py`), or an unlucky take: send the job again under a new name |
 | many lines under 85% match | Wrong voice file or a broken take: send the job again under a new name |
+
+**Windows differs only here.** Needs an NVIDIA RTX card (20 series or newer) with 8 GB of video memory, better 12, plus 16 GB of memory, 20 GB of disk and Python 3.10 to 3.12; `logs/pc.txt` holds what the installer found. No such card: Wayu, or `install.ps1 -Cpu`, which takes 1 to 2 minutes a sentence and take.
+
+| What you see on Windows | What to do |
+|---|---|
+| `logs/installed.txt` missing | The user runs `powershell -ExecutionPolicy Bypass -File "$HOME\Claude\voxcpm2-tts\install.ps1"` in PowerShell once |
+| kit folder missing | Put `windows/*`, `mac/worker.py` and `mac/lines.json` together into `~/Claude/voxcpm2-tts/` with `device_commit_files`, then as above |
+| no log 3 minutes after the job was moved | PC asleep or the user signed out, or the task is off: they check `voxcpm2-tts` in Task Scheduler and send any error from `logs/worker.txt` |
+| `CUDA out of memory` | Close games, browsers and video editors, then send the job again |
 
 **Judge a recording** without making one: job `{"name": "x", "listen": [["folder/file.wav", "what it should say"], ...]}`, paths from `~/Claude`. On the same 11 sentences Wayu scored 91% and VoxCPM2 94%; everyday Thai scores 98 to 100%, loanwords and foreign names about 88%, so prefer Thai words where the script has a choice.
 

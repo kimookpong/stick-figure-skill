@@ -5,7 +5,7 @@ const jpg = (f, d) => fs.writeFileSync(f, Buffer.from(d.split(',')[1], 'base64')
 async function open(browser) {
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } }); const errs = [];
   page.on('console', m => errs.push(m.text())); page.on('pageerror', e => errs.push('ERROR ' + e.message + ' ' + ((e.stack || '').match(/[a-z]+\.js:\d+/) || [''])[0]));
-  await page.goto('file://' + process.cwd() + '/web/' + (process.env.PAGE || 'index.html')); await page.evaluate(() => Promise.all(['Poppins', 'Kanit'].map(f => document.fonts.load(`700 40px ${f}`, 'กA')))); page.errs = errs; return page;
+  await page.goto(require('url').pathToFileURL(require('path').resolve('web', process.env.PAGE || 'index.html')).href); await page.evaluate(() => Promise.all(['Poppins', 'Kanit'].map(f => document.fonts.load(`700 40px ${f}`, 'กA')))); page.errs = errs; return page;
 }
 const fail = p => { const e = [...new Set(p.errs)]; if (e.length) console.log(e.join('\n')); return e.some(x => x.startsWith('ERROR')); };
 (async () => {
@@ -42,7 +42,7 @@ const fail = p => { const e = [...new Set(p.errs)]; if (e.length) console.log(e.
         for (let f = j.f0; f < j.f1; f++) { const d = await p.evaluate(f => { renderFrame(f); return grab(.95); }, f); if (!ff.stdin.write(Buffer.from(d.split(',')[1], 'base64'))) await new Promise(r => ff.stdin.once('drain', r)); }
         ff.stdin.end(); if (await new Promise(r => ff.on('close', r)) === 0) fs.renameSync(tmp, j.file); else bad = true; }
       if (fail(p)) bad = true; if (w) await b.close(); };
-    const n = todo.length; await Promise.all(Array.from({ length: nW }, (_, w) => work(w))); fs.writeFileSync('seg/list.txt', jobs.map(j => `file '${process.cwd()}/${j.file}'`).join('\n') + '\n'); console.log(`drew ${n} of ${jobs.length} shots in ${((Date.now() - t0) / 1000).toFixed(0)}s`); if (bad) { await browser.close(); process.exit(1); }
+    const n = todo.length; await Promise.all(Array.from({ length: nW }, (_, w) => work(w))); fs.writeFileSync('seg/list.txt', jobs.map(j => `file '${process.cwd().replace(/\\/g, '/')}/${j.file}'`).join('\n') + '\n'); console.log(`drew ${n} of ${jobs.length} shots in ${((Date.now() - t0) / 1000).toFixed(0)}s`); if (bad) { await browser.close(); process.exit(1); }
   }
   await browser.close();
 })();

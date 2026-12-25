@@ -3,7 +3,7 @@
 ```mermaid
 flowchart LR
   Q[คำถาม] --> F[ค้นข้อมูล] --> B[script.json<br>captions_th.json]
-  B --> V[VoxCPM2 บน Mac<br>Whisper ตรวจและจับเวลา]
+  B --> V[VoxCPM2 บนเครื่องของคุณ<br>Whisper ตรวจและจับเวลา]
   B --> D[web/shots.js]
   V --> T[vo.wav + timing.json]
   T --> C[check.sh]
@@ -35,6 +35,8 @@ flowchart LR
 2. หาจุดเงียบระหว่างประโยคกับคำถ่วง ตัดตรงนั้น และเก็บช่วงหยุดจริงไว้ไม่เกินราว 0.26 วินาที
 3. ให้ Whisper ฟังแล้วเทียบกับบท ทำซ้ำได้สูงสุด 4 รอบ เก็บรอบที่ดีที่สุด
 4. จับเวลาทีละคำจากเสียงจริง
+
+ไฟล์นี้ใช้ร่วมกันทั้งสองระบบ บน Mac รันผ่าน MLX บน Windows รันผ่าน PyTorch กับ CUDA ต่างกันแค่ส่วนเรียกโมเดลด้านบนของไฟล์ ตัวปลุกงานคือ launchd บน Mac และ Task Scheduler (ผ่าน `windows/kit.py`) บน Windows
 
 ## ต่อเติม
 
