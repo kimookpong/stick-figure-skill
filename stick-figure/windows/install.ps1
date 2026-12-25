@@ -28,8 +28,8 @@ if ($free -lt 20 -and -not (Test-Path $PyExe)) { Write-Host "ที่ว่า�
 Write-Host '1/4 เครื่องมือ Python'
 if (-not (Test-Path $PyExe)) {
   $made = $false
-  foreach ($v in '3.11', '3.12', '3.10') {
-    if (Get-Command py -ErrorAction SilentlyContinue) { $ErrorActionPreference = 'Continue'; & py "-$v" -c 'pass' 2>$null; $ok = $LASTEXITCODE -eq 0; $ErrorActionPreference = 'Stop'; if ($ok) { & py "-$v" -m venv $V; $made = $true; break } }
+  foreach ($n in '3.11', '3.12', '3.10') {
+    if (Get-Command py -ErrorAction SilentlyContinue) { $ErrorActionPreference = 'Continue'; & py "-$n" -c 'pass' 2>$null; $ok = $LASTEXITCODE -eq 0; $ErrorActionPreference = 'Stop'; if ($ok) { & py "-$n" -m venv $V; $made = $true; break } }
   }
   if (-not $made -and (Get-Command python -ErrorAction SilentlyContinue)) {
     $ErrorActionPreference = 'Continue'; & python -c 'import sys; sys.exit(not (3, 10) <= sys.version_info[:2] <= (3, 12))' 2>$null; $ok = $LASTEXITCODE -eq 0; $ErrorActionPreference = 'Stop'
