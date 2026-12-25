@@ -4,8 +4,8 @@ Synth voices adapted from artemnovitckii/claude-animation-skills (MIT)."""
 import json, os, numpy as np, soundfile as sf
 from scipy import signal
 SR = 44100; rng = np.random.default_rng(3)
-reel = json.load(open('reel.json')) if os.path.exists('reel.json') else {}
-cues = json.load(open('audio/cues.json')) if os.path.exists('audio/cues.json') else []
+reel = json.load(open('reel.json', encoding='utf-8')) if os.path.exists('reel.json') else {}
+cues = json.load(open('audio/cues.json', encoding='utf-8')) if os.path.exists('audio/cues.json') else []
 cues += [{'kind': k, 't': t, 'g': g[0] if g else 1} for k, t, *g in reel.get('extra_sfx', [])]
 vo, vsr = sf.read('audio/vo.wav'); vo = vo.mean(1) if vo.ndim > 1 else vo
 vo = signal.resample_poly(vo, SR, vsr); END = len(vo) / SR + 1.0; N = int((END + .3) * SR)

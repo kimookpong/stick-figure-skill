@@ -1,0 +1,71 @@
+name: test
+on:
+  push:
+    branches: [main, windows]
+    paths: ['stick-figure/**', 'examples/**', '.github/workflows/test.yml']
+  workflow_dispatch:
+    inputs:
+      voice: { description: 'Also install the Windows voice kit and let it speak (about an hour, CPU only)', type: boolean, default: false }
+permissions: { contents: read }
+jobs:
+  render:
+    strategy: { fail-fast: false, matrix: { os: [windows-latest, macos-latest, ubuntu-latest] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: ffmpeg
+        run: |
+          command -v ffmpeg && exit 0
+          case "$RUNNER_OS" in Windows) choco install ffmpeg -y --no-progress | tail -2;; macOS) brew install -q ffmpeg;; *) sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg;; esac
+      - name: make the example reel as docs/usage.md says
+        run: |
+          S=stick-figure/scripts; E=examples/ethos; bash $S/setup.sh; cat ~/.stick-figure/env.sh
+          bash $S/new_reel.sh demo; D=$HOME/reels/demo
+          cp $E/script.json $E/captions_th.json $E/reel.json $D/; cp $E/shots.js $D/web/; mkdir -p $D/audio; cp $E/timing.json $D/audio/
+          ffmpeg -v error -y -f lavfi -i "sine=frequency=220:duration=43.9:sample_rate=48000" -af volume=0.2 $D/audio/vo.wav   # stands in for the voice
+          bash $S/check.sh $D; bash $S/build.sh $D; ls -la $D; cp $D/sheet.jpg $D/cover.jpg $D/demo.mp4 .
+      - uses: actions/upload-artifact@v4
+        with: { name: 'render-${{ matrix.os }}', path: "sheet.jpg\ncover.jpg\ndemo.mp4", retention-days: 5 }
+  windows-voice:
+    if: github.ref == 'refs/heads/windows' || inputs.voice
+    runs-on: windows-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - name: copy the kit as docs/install-windows.md says
+        shell: powershell
+        run: |
+          $K = "$HOME\Claude\voxcpm2-tts"; New-Item -ItemType Directory -Force $K | Out-Null
+          Copy-Item stick-figure\windows\*, stick-figure\mac\worker.py, stick-figure\mac\lines.json $K
+          Get-ChildItem $K; $PSVersionTable.PSVersion.ToString()
+      - name: the GPU packages exist for Windows
+        shell: powershell
+        run: py -3.11 -m pip install --dry-run -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cu128; if ($LASTEXITCODE) { exit 1 }; 'ok'
+      - name: refuses politely without an NVIDIA card
+        shell: powershell
+        run: powershell -ExecutionPolicy Bypass -File "$HOME\Claude\voxcpm2-tts\install.ps1"; if ($LASTEXITCODE -ne 1) { exit 1 }; exit 0
+      - name: install and speak
+        shell: powershell
+        env: { TEST_LINES: '2', TAKES: '1' }
+        run: powershell -ExecutionPolicy Bypass -File "$HOME\Claude\voxcpm2-tts\install.ps1" -Cpu; exit $LASTEXITCODE
+      - name: logs
+        if: always()
+        shell: powershell
+        run: Get-ChildItem "$HOME\Claude\voxcpm2-tts\logs" -File | ForEach-Object { "== $($_.Name)"; Get-Content $_.FullName -Encoding UTF8 -Tail 40 }
+      - name: the scheduled task picks up a job by itself
+        shell: powershell
+        run: |
+          $K = "$HOME\Claude\voxcpm2-tts"; Get-ScheduledTask voxcpm2-tts | Get-ScheduledTaskInfo | Format-List
+          Set-Content "$K\finished\tick.tmp" '{"name": "tick", "listen": [["voxtest-voice/audio/vo.wav", "x"]]}' -Encoding ASCII; Move-Item "$K\finished\tick.tmp" "$K\jobs\tick.json"
+          foreach ($i in 1..60) { Start-Sleep 10; if ((Test-Path "$K\logs\tick.log") -and (Get-Content "$K\logs\tick.log" -Tail 1 -Encoding UTF8) -match '^(DONE|FAILED)') { break } }
+          Get-Content "$K\logs\tick.log" -Encoding UTF8; if ((Get-Content "$K\logs\tick.log" -Tail 1) -notmatch '^DONE') { exit 1 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: windows-voice, path: "~/Claude/voxtest-voice/audio\n~/Claude/voxcpm2-tts/voices", retention-days: 5 }
+      - name: uninstall
+        shell: powershell
+        run: powershell -ExecutionPolicy Bypass -File "$HOME\Claude\voxcpm2-tts\uninstall.ps1"; if (Test-Path "$HOME\.voxcpm2-tts") { exit 1 }; exit 0

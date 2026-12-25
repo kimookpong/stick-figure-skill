@@ -1,6 +1,6 @@
 """script.json + captions + timing -> web/data.js. Run by build.sh and check.sh. No voice yet? Timing is estimated so shots can be drawn first."""
 import json, os, re, sys
-J = lambda p, d=None: json.load(open(p)) if os.path.exists(p) else d
+J = lambda p, d=None: json.load(open(p, encoding='utf-8')) if os.path.exists(p) else d
 lines = J('script.json'); reel = J('reel.json', {}); caps = reel.get('captions') or ['th']; vl = reel.get('voice_lang', 'th'); sq = lambda s: ''.join(s.split())
 tr = {l: J(f'captions_{l}.json') for l in {*caps, vl}}
 for l, c in tr.items():
@@ -51,5 +51,5 @@ for l, c in tr.items():
         tracks[l].append(L)
 words = [{'w': w[0].strip(), 's': w[1], 'line': i} for i, l in enumerate(P) for p in l for w in p['w']]
 new = 'const DATA=' + json.dumps({'reel': reel, 'phrases': P, 'words': words, 'tracks': {l: tracks[l] for l in caps}}, ensure_ascii=False) + ';'
-if not os.path.exists('web/data.js') or open('web/data.js').read() != new: open('web/data.js', 'w').write(new)
+if not os.path.exists('web/data.js') or open('web/data.js', encoding='utf-8').read() != new: open('web/data.js', 'w', encoding='utf-8').write(new)
 print(('ESTIMATED timing (no voice yet)  ' if est else '') + 'lines start at ' + ' '.join(f'{i}:{l[0]["s"]:.1f}' for i, l in enumerate(P)) + f'  end {P[-1][-1]["e"]:.1f}')
